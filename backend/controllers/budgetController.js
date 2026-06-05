@@ -17,7 +17,7 @@ export const getBudgets = async (req, res) => {
             FROM budgets b
             JOIN categories c ON c.id = b.category_id
             LEFT JOIN transactions t
-                OM t.category_id = b.category_id
+                ON t.category_id = b.category_id
                 AND t.user_id = b.user_id
                 AND t.type = 'expense'
                 AND (
@@ -43,7 +43,7 @@ export const createBudget = async (req, res) => {
         return res.status(400).json({ message: 'Category ID and amount are required' });
     }
     if ( !['monthly', 'weekly'].includes(period) ){
-        return res.status(400).json({ messafe: 'Invalid period. Must be "monthly" or "weekly"' });
+        return res.status(400).json({ message: 'Invalid period. Must be "monthly" or "weekly"' });
     }
 
     try {

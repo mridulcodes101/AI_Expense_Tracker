@@ -47,11 +47,12 @@ export const updateCategory = async (req, res) => {
         const result = await pool.query(
             `UPDATE categories
             SET name = COALESCE($1, name),
-                icon = COALESCE($2, icon),
-                color = COALESCE($3, color)
-            WHERE id = $4 AND user_id = $5
+                type = COALESCE($2, type),
+                icon = COALESCE($3, icon),
+                color = COALESCE($4, color)
+            WHERE id = $5 AND user_id = $6
             RETURNING *`,
-            [name, icon, color, id, req.userId]
+            [name, type, icon, color, id, req.userId]
         );
 
         if (result.rows.length === 0) {
