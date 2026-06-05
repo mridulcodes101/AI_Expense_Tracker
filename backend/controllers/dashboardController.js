@@ -1,4 +1,4 @@
-import pool from "../db";
+import pool from "../db.js";
 
 const pctChange = (current, previous) => {
     if (previous === 0) return current === 0 ? 0 : 100;
