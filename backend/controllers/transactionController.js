@@ -55,7 +55,7 @@ export const getTransactions = async (req, res) => {
 export const createTransaction = async (req, res) => {
     const { categoryId, amount, type, description, notes, transactionDate } = req.body;
 
-    if (!amount || !type || !transactionDate) {
+    if (amount === null || amount === undefined || !type || !transactionDate) {
         return res.status(400).json({ message: 'Amount, type, and transactionDate are required' });
     }
     if (!['income', 'expense'].includes(type)) {
@@ -116,7 +116,16 @@ export const updateTransaction = async (req, res) => {
                 transaction_date = COALESCE($6, transaction_date)
             WHERE id = $7 AND user_id = $8
             RETURNING *`,
-            [categoryId || null, amount || null, type || null, description || null, notes || null, transactionDate || null, id, req.userId]
+            [
+              categoryId !== undefined ? categoryId : null,
+              amount !== undefined ? amount : null,
+              type !== undefined ? type : null,
+              description !== undefined ? description : null,
+              notes !== undefined ? notes : null,
+              transactionDate !== undefined ? transactionDate : null,
+              id,
+              req.userId
+            ]
         );
         
         if (result.rows.length === 0) {
@@ -156,6 +165,10 @@ export const analyzeTransactions = async (req, res) => {
 
     if (!Array.isArray(transactionIds) || transactionIds.length === 0) {
         return res.status(400).json({ message: 'transactionIds array is required' });
+    }
+
+    if (!transactionIds.every(id => Number.isInteger(id))) {
+        return res.status(400).json({ message: 'All transaction IDs must be integers' });
     }
 
     const ids = transactionIds.slice(0, 50);

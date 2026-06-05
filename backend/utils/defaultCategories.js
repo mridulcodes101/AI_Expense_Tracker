@@ -21,4 +21,4 @@ export const defaultCategories = [
     { name: 'Other', type: 'expense', icon: 'cash', color: '#B91C1C' },
 ];
 
-export default defaultCategories;
+export default defaultCategories;  // Keep both named and default exports for compatibility

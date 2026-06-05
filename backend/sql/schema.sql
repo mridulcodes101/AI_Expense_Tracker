@@ -24,7 +24,7 @@ CREATE TABLE categories (
 CREATE TABLE transactions (
     id SERIAL PRIMARY KEY,
     user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    category_id INT NOT NULL REFERENCES categories(id) ON DELETE SET NULL,
+    category_id INT REFERENCES categories(id) ON DELETE SET NULL,
     amount NUMERIC(12, 2) NOT NULL CHECK (amount >= 0),
     type VARCHAR(50) NOT NULL CHECK (type IN ('income', 'expense')),
     description TEXT,
@@ -39,7 +39,7 @@ CREATE INDEX idx_txn_category ON transactions (category_id);
 CREATE TABLE budgets (
     id SERIAL PRIMARY KEY,
     user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    category_id INT NOT NULL REFERENCES categories(id) ON DELETE SET NULL,
+    category_id INT REFERENCES categories(id) ON DELETE SET NULL,
     amount NUMERIC(12, 2) NOT NULL CHECK (amount >= 0),
     period VARCHAR(50) NOT NULL CHECK (period IN ('weekly', 'monthly', 'yearly')),
     start_date DATE NOT NULL,

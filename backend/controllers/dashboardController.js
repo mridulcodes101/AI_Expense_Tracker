@@ -15,19 +15,19 @@ export const getSummary = async (req, res) => {
                     SUM(amount) AS total
                 FROM transactions
                 WHERE user_id = $1
-                    AND transaction_date >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month
+                    AND transaction_date >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month'
                 GROUP BY 1, 2
             )
             SELECT
                 COALESCE(SUM(CASE WHEN month = date_trunc('month', CURRENT_DATE) AND type = 'income' THEN total END), 0) AS income_this_month,
                 COALESCE(SUM(CASE WHEN month = date_trunc('month', CURRENT_DATE) AND type = 'expense' THEN total END), 0) AS expense_this_month,
                 COALESCE(SUM(CASE WHEN month = date_trunc('month', CURRENT_DATE) - INTERVAL '1 month' AND type = 'income' THEN total END), 0) AS income_last_month,
-                COALESCE(SUM(CASE WHEN month = date_trunc('month', CURRENT_DATE) - INTERVAL '1 month' AND type = 'expense' THEN total END), 0) AS expense_last_month,
+                COALESCE(SUM(CASE WHEN month = date_trunc('month', CURRENT_DATE) - INTERVAL '1 month' AND type = 'expense' THEN total END), 0) AS expense_last_month
             FROM monthly`,
             [req.userId]
         );
 
-        const row = result.row[0];
+        const row = result.rows[0];
         const incomeThisMonth = parseFloat(row.income_this_month);
         const expenseThisMonth = parseFloat(row.expense_this_month);
         const incomeLastMonth = parseFloat(row.income_last_month);
@@ -58,11 +58,11 @@ export const getCategoryBreakdown = async (req, res) => {
                 c.icon AS category_icon,
                 c.color AS category_color,
                 SUM(t.amount) AS total,
-                COUNT(t.id) AS transaction count
+                COUNT(t.id) AS transaction_count
             FROM transactions t
             JOIN categories c ON c.id = t.category_id
             WHERE t.user_id = $1
-                AND t.type = 'epense'
+                AND t.type = 'expense'
                 AND t.transaction_date >= date_trunc('month', CURRENT_DATE)
             GROUP BY c.id
             ORDER BY total DESC`,
@@ -71,7 +71,7 @@ export const getCategoryBreakdown = async (req, res) => {
         res.json(result.rows);
     } catch (error) {
         console.error('GetCategoryBreakdown error:', error);
-        res.status (500).json({ message: 'Server error' });
+        res.status(500).json({ message: 'Server error' });
     }
 };
 
